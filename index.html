@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Brainy Brush</title>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <!-- Redtowns Regular Font + Google Fonts fallback -->
+    <link href="https://fonts.googleapis.com/css2?family=Water+Brush&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Redtowns';
+            src: url('../font/Redtowns.ttf') format('truetype'),
+                url('../font/Redtowns-Regular.ttf') format('truetype'),
+                url('../font/Redtowns-Regular.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+    </style>
+
+    <style>
+        /* ================= RESET ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* ================= VIDEO INTRO OVERLAY ================= */
+
+        .video-intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-intro video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Optional: Skip button */
+        .skip-btn {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            z-index: 10000;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 10px 28px;
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+            opacity: 0;
+            animation: fadeInSkip 1s 2s forwards;
+        }
+
+        .skip-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            letter-spacing: 5px;
+        }
+
+        @keyframes fadeInSkip {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ================= MAIN CONTENT (hidden initially) ================= */
+
+        .main-content {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(20px, 5vw, 80px);
+            position: relative;
+            overflow-x: hidden;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* ================= BLOBS ================= */
+
+        .blob {
+            position: absolute;
+            width: clamp(200px, 25vw, 350px);
+            height: clamp(200px, 25vw, 350px);
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0;
+            z-index: 0;
+        }
+
+        .blob.animate {
+            animation: float 10s infinite alternate ease-in-out;
+        }
+
+        .brown-blob {
+            background: #6b3e26;
+            top: 10%;
+            left: 5%;
+        }
+
+        .green-blob {
+            background: #1f4d3b;
+            top: 60%;
+            left: 75%;
+            animation-delay: 2s;
+        }
+
+        .purple-blob {
+            background: #7d3c98;
+            top: 20%;
+            right: 10%;
+            animation-delay: 4s;
+        }
+
+        .skyblue-blob {
+            background: #00bfff;
+            bottom: 10%;
+            left: 40%;
+            animation-delay: 6s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(80px, -60px) scale(1.1);
+            }
+        }
+
+        /* ================= CENTER SECTION ================= */
+
+        .center-section {
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        /* Company dots row */
+        .dots {
+            display: flex;
+            gap: clamp(30px, 5vw, 70px);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .dot-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: clamp(120px, 15vw, 180px);
+            text-align: center;
+        }
+
+        .company {
+            font-size: clamp(12px, 1.2vw, 14px);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            min-height: 40px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: 0.3s ease;
+        }
+
+        .company:hover {
+            letter-spacing: 4px;
+            transform: scale(1.05);
+        }
+
+        .line {
+            width: 2px;
+            height: clamp(80px, 10vw, 120px);
+            background: #fff;
+            opacity: 0.5;
+            margin-bottom: 10px;
+        }
+
+        .dot {
+            width: clamp(20px, 3vw, 30px);
+            height: clamp(20px, 3vw, 30px);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .dot.animate {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .brown {
+            background: #6b3e26;
+        }
+
+        .green {
+            background: #1f4d3b;
+        }
+
+        .purple {
+            background: #7d3c98;
+        }
+
+        .skyblue {
+            background: #00bfff;
+        }
+
+        /* ================= TAGLINE & BRUSH ================= */
+
+        .tagline-section {
+            display: flex;
+            align-items: flex-end;
+            gap: clamp(15px, 2vw, 30px);
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .tagline-text {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .tagline-top {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: clamp(22px, 3vw, 40px);
+            color: rgba(255, 255, 255, 0.65);
+            /* letter-spacing: 3px; */
+            margin-left: 100px;
+            margin-bottom: -10px;
+        }
+
+        .tagline-hero {
+            font-family: 'Redtowns', 'Water Brush', cursive, serif;
+            font-size: clamp(55px, 9vw, 120px);
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 0.9;
+            letter-spacing: 3px;
+        }
+
+        .tagline-bottom {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: clamp(28px, 4vw, 55px);
+            color: rgba(255, 255, 255, 0.65);
+            /* letter-spacing: 3px; */
+            text-align: right;
+            margin-top: -5px;
+            margin-right: clamp(10px, 2vw, 30px);
+        }
+
+        .brush-logo {
+            width: clamp(80px, 12vw, 160px);
+            height: auto;
+            opacity: 0.95;
+            transition: transform 0.3s ease;
+            align-self: flex-end;
+            margin-bottom: clamp(5px, 1vw, 15px);
+        }
+
+        .brush-logo:hover {
+            transform: rotate(-10deg) scale(1.1);
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media(max-width: 1024px) {
+            .dots {
+                gap: 30px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main-content {
+                padding: 30px 20px;
+            }
+
+            .dots {
+                justify-content: center;
+                gap: 25px;
+            }
+
+            .dot-wrapper {
+                width: 120px;
+            }
+
+            .skip-btn {
+                bottom: 20px;
+                right: 20px;
+                padding: 8px 20px;
+                font-size: 11px;
+            }
+
+            .tagline-section {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .tagline {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= VIDEO INTRO ================= -->
+    <div class="video-intro" id="videoIntro">
+        <video id="introVideo" muted playsinline>
+            <source src="../images/bgbrianybrush.mp4" type="video/mp4">
+        </video>
+        <button class="skip-btn" id="skipBtn">Skip Intro</button>
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <div class="main-content" id="mainContent">
+
+        <!-- BLOBS -->
+        <div class="blob brown-blob"></div>
+        <div class="blob green-blob"></div>
+        <div class="blob purple-blob"></div>
+        <div class="blob skyblue-blob"></div>
+
+        <!-- CENTER SECTION -->
+        <div class="center-section">
+
+            <!-- Company dots -->
+            <div class="dots">
+
+                <div class="dot-wrapper">
+                    <div class="company" href="">ITIhasa</div>
+                    <div class="line"></div>
+                    <div class="dot brown"></div>
+                </div>
+
+                <div class="dot-wrapper">
+                    <div class="company">Trikaya Elements</div>
+                    <div class="line"></div>
+                    <div class="dot green"></div>
+                </div>
+
+                <div class="dot-wrapper">
+                    <div class="company">Bits and Bytes Services Pvt. Ltd.</div>
+                    <div class="line"></div>
+                    <div class="dot purple"></div>
+                </div>
+
+                <div class="dot-wrapper">
+                    <div class="company">Pixent Productions</div>
+                    <div class="line"></div>
+                    <div class="dot skyblue"></div>
+                </div>
+
+            </div>
+
+            <!-- Tagline + Brush Logo -->
+            <div class="tagline-section">
+                <div class="tagline-text">
+                    <span class="tagline-top">Create Your</span>
+                    <span class="tagline-hero">Signature</span>
+                    <span class="tagline-bottom">Stroke</span>
+                </div>
+                <img src="../images/hand_brush.png" alt="Hand holding paintbrush" class="brush-logo">
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const videoIntro = document.getElementById('videoIntro');
+        const introVideo = document.getElementById('introVideo');
+        const mainContent = document.getElementById('mainContent');
+        const skipBtn = document.getElementById('skipBtn');
+
+        // ─── Transition from video to content ───
+        function transitionToContent() {
+            // Prevent double-firing
+            if (videoIntro.classList.contains('transitioning')) return;
+            videoIntro.classList.add('transitioning');
+
+            // Fade out the video overlay
+            gsap.to(videoIntro, {
+                opacity: 0,
+                duration: 1.2,
+                ease: "power2.inOut",
+                onComplete: () => {
+                    videoIntro.style.display = 'none';
+                    introVideo.pause();
+                    document.body.style.overflow = '';
+
+                    // Show & animate the main content
+                    revealContent();
+                }
+            });
+        }
+
+        // ─── Reveal main content with cinematic animations ───
+        function revealContent() {
+            // Make visible
+            mainContent.style.visibility = 'visible';
+            mainContent.style.opacity = '1';
+
+            // Enable blob float animations
+            document.querySelectorAll('.blob').forEach(b => b.classList.add('animate'));
+
+            // Master GSAP timeline
+            const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+            // 1. Blobs fade in with scale
+            tl.fromTo(".blob",
+                { opacity: 0, scale: 0.5 },
+                { opacity: 0.35, scale: 1, duration: 1.5, stagger: 0.3 }
+            )
+
+                // 2. Company names fade in
+                .fromTo(".company",
+                    { opacity: 0, y: -20 },
+                    { opacity: 1, y: 0, duration: 0.8, stagger: 0.15 },
+                    "-=0.8"
+                )
+
+                // 3. Lines grow in
+                .fromTo(".line",
+                    { opacity: 0, scaleY: 0, transformOrigin: "top center" },
+                    { opacity: 0.5, scaleY: 1, duration: 0.8, stagger: 0.15 },
+                    "-=0.6"
+                )
+
+                // 4. Dots pop in with bounce
+                .fromTo(".dot-wrapper > .dot",
+                    { opacity: 0, scale: 0 },
+                    {
+                        opacity: 1, scale: 1, duration: 0.6, stagger: 0.15,
+                        ease: "back.out(3)",
+                        onComplete: () => {
+                            document.querySelectorAll('.dot-wrapper > .dot').forEach(d => d.classList.add('animate'));
+                        }
+                    },
+                    "-=0.5"
+                )
+
+                // 5. "Create Your" fades in
+                .fromTo(".tagline-top",
+                    { opacity: 0, x: -30 },
+                    { opacity: 1, x: 0, duration: 0.8, ease: "power2.out" },
+                    "-=0.2"
+                )
+
+                // 6. "Signature" hero word scales in
+                .fromTo(".tagline-hero",
+                    { opacity: 0, scale: 0.6, y: 20 },
+                    { opacity: 1, scale: 1, y: 0, duration: 1, ease: "back.out(1.2)" },
+                    "-=0.4"
+                )
+
+                // 7. "Stroke" fades in from right
+                .fromTo(".tagline-bottom",
+                    { opacity: 0, x: 30 },
+                    { opacity: 1, x: 0, duration: 0.8, ease: "power2.out" },
+                    "-=0.4"
+                )
+
+                // 8. Brush logo fades in
+                .fromTo(".brush-logo",
+                    { opacity: 0, x: 40, rotation: 15 },
+                    { opacity: 0.9, x: 0, rotation: 0, duration: 0.8, ease: "back.out(1.5)" },
+                    "-=0.5"
+                );
+        }
+
+        // ─── Video ended → transition ───
+        introVideo.addEventListener('ended', transitionToContent);
+
+        // ─── Skip button ───
+        skipBtn.addEventListener('click', transitionToContent);
+
+        // ─── Auto-play on load ───
+        window.addEventListener('load', () => {
+            introVideo.play().catch(() => {
+                // If autoplay blocked, show a play prompt or skip straight to content
+                console.warn('Autoplay blocked, skipping intro.');
+                transitionToContent();
+            });
+        });
+
+        // ─── Mouse parallax on blobs ───
+        document.addEventListener("mousemove", (e) => {
+            const blobs = document.querySelectorAll(".blob.animate");
+            const x = (e.clientX - window.innerWidth / 2) / 40;
+            const y = (e.clientY - window.innerHeight / 2) / 40;
+
+            blobs.forEach((blob, index) => {
+                const depth = (index + 1) * 10;
+                blob.style.transform = `translate(${x / depth}px,${y / depth}px)`;
+            });
+        });
+    </script>
+
+</body>
+
+</html>
